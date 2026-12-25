@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>《思想道德与法治》在线练习</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="app">
+    <!-- 首页 -->
+    <div id="home" class="page active">
+      <header>
+        <h1>《思想道德与法治》</h1>
+        <p class="subtitle">知识点练习 · 做完即知对错</p>
+      </header>
+      <section class="settings-panel">
+        <label for="wrongRepeatCount">错题重复练习次数</label>
+        <select id="wrongRepeatCount">
+          <option value="1">1 次</option>
+          <option value="2">2 次</option>
+          <option value="3" selected>3 次</option>
+          <option value="5">5 次</option>
+          <option value="10">10 次</option>
+        </select>
+        <p>设置后，进入错题本时按所选次数重复练习每道错题。</p>
+      </section>
+      <div class="chapter-list" id="chapterList"></div>
+      <footer>
+        <p>选择章节开始练习 · 支持单选 / 多选 · 即时反馈</p>
+      </footer>
+    </div>
+
+    <!-- 练习页 -->
+    <div id="quiz" class="page">
+      <header class="quiz-header">
+        <div class="top-actions"><button id="backHome" class="btn-text">← 返回首页</button><button id="prevBtn" class="btn-text" disabled>← 上一题</button></div>
+        <div class="progress-info">
+          <span id="chapterTitle"></span>
+          <span id="progressText">0 / 0</span>
+        </div>
+        <div class="progress-bar"><div id="progressFill"></div></div>
+      </header>
+
+      <main class="quiz-main">
+        <div id="questionCard" class="card">
+          <div class="q-meta">
+            <span id="qType" class="badge"></span>
+            <span id="qNumber"></span>
+          </div>
+          <h2 id="qText"></h2>
+          <div id="options" class="options"></div>
+          <div id="feedback" class="feedback hidden"></div>
+          <div class="actions">
+            <button id="submitBtn" class="btn primary">提交答案</button>
+            <button id="nextBtn" class="btn primary hidden">下一题</button>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <!-- 结果页 -->
+    <div id="result" class="page">
+      <div class="result-card card">
+        <h2>练习完成！</h2>
+        <div class="score-circle">
+          <span id="scorePercent">0%</span>
+        </div>
+        <p id="scoreDetail"></p>
+        <div class="result-actions">
+          <button id="retryBtn" class="btn primary">再练一次</button>
+          <button id="homeBtn" class="btn">返回首页</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
