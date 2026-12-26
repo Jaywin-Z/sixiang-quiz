@@ -1,0 +1,3 @@
+Jyan-Quiz V3.1
+管理后台升级版
+基于 V3.0 原题库与 Supabase 授权体系

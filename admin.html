@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#172554">
+  <title>Jyan-Quiz 管理后台</title>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    :root{--adm-bg:#f3f6fb;--adm-ink:#17243b;--adm-muted:#66758d;--adm-blue:#2457c5;--adm-line:#e3e9f2}
+    body{margin:0;background:var(--adm-bg);color:var(--adm-ink);font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+    .admin{width:min(1080px,calc(100% - 28px));margin:28px auto 60px}
+    .adm-head{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:20px}.adm-head h1{font-size:clamp(23px,4vw,32px);margin:0}.adm-sub{color:var(--adm-muted);margin:6px 0 0;font-size:14px}
+    .panel{background:#fff;border:1px solid var(--adm-line);border-radius:16px;padding:clamp(16px,3vw,24px);margin:16px 0;box-shadow:0 8px 28px #17255408}
+    .panel h2{font-size:19px;margin:0 0 14px}.muted{color:var(--adm-muted);font-size:14px}.field{display:grid;gap:7px;margin:12px 0}.field input,.field select{box-sizing:border-box;width:100%;padding:12px 13px;border:1px solid #ccd6e5;border-radius:9px;font:inherit;background:#fff;color:var(--adm-ink)}
+    .btn{border:0;border-radius:9px;padding:11px 16px;background:var(--adm-blue);color:white;font-weight:650;font:inherit;cursor:pointer}.btn:disabled{opacity:.55;cursor:not-allowed}.btn.secondary{background:#eaf0fb;color:#244a96}.btn.danger{background:#b42332}.btn-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+    .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.stat{background:#f7f9fd;border:1px solid var(--adm-line);border-radius:12px;padding:14px}.stat strong{display:block;font-size:25px;margin-top:5px}.stat span{color:var(--adm-muted);font-size:13px}
+    .codes{white-space:pre-wrap;word-break:break-word;background:#f6f8fc;border:1px dashed #cbd6e7;border-radius:10px;padding:14px;min-height:45px;font:14px/1.8 ui-monospace,monospace}
+    .table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:620px}th,td{text-align:left;padding:12px 10px;border-bottom:1px solid var(--adm-line);font-size:14px}th{color:var(--adm-muted);font-weight:600;background:#fafbfd}
+    .status{padding:4px 8px;border-radius:99px;background:#e8f7ef;color:#167447;font-size:12px}.message{min-height:22px;margin:12px 0 0;color:var(--adm-muted);font-size:14px}.hidden,[hidden]{display:none!important}
+    @media(max-width:640px){.admin{width:calc(100% - 20px);margin:16px auto 40px}.adm-head{align-items:flex-start;flex-direction:column}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.panel{border-radius:13px}}
+  </style>
+</head>
+<body>
+<main class="admin">
+  <header class="adm-head"><div><h1>Jyan-Quiz 管理后台</h1><p class="adm-sub">邀请码、学生授权与设备绑定管理</p></div><span class="muted">V3.1</span></header>
+  <section class="panel" id="adminLogin">
+    <h2>管理员登录</h2><p class="muted">仅 Supabase admin_users 表中登记的账号可以进入。</p>
+    <form id="adminLoginForm">
+      <label class="field">管理员邮箱<input id="email" type="email" autocomplete="username" required placeholder="输入管理员邮箱"></label>
+      <label class="field">密码<input id="password" type="password" autocomplete="current-password" required placeholder="输入密码"></label>
+      <button class="btn" type="submit">登录管理后台</button>
+    </form><p id="loginMsg" class="message" role="status"></p>
+  </section>
+  <div id="adminPanel" hidden>
+    <section class="panel"><div class="btn-row" style="justify-content:space-between"><div><h2>授权概况</h2><p class="muted">系统最多允许 100 个有效授权名额。</p></div><button class="btn secondary" id="logout" type="button">退出登录</button></div>
+      <div class="stats"><div class="stat"><span>总名额</span><strong id="totalStat">—</strong></div><div class="stat"><span>已核销</span><strong id="claimedStat">—</strong></div><div class="stat"><span>剩余名额</span><strong id="availableStat">—</strong></div><div class="stat"><span>已撤销</span><strong id="revokedStat">—</strong></div></div>
+      <p id="statsMsg" class="message"></p>
+    </section>
+    <section class="panel"><h2>生成邀请码</h2><p class="muted">邀请码只在生成时显示一次，请立即复制并妥善发给对应学生。</p>
+      <div class="btn-row"><label>生成数量 <input id="count" type="number" min="1" max="100" value="10" style="width:90px;padding:10px;border:1px solid #ccd6e5;border-radius:8px"></label><button class="btn" id="generate" type="button">生成邀请码</button><button class="btn secondary" id="copy" type="button">复制邀请码</button></div>
+      <h3 style="font-size:15px;margin:18px 0 8px">本次生成结果</h3><div id="codes" class="codes">尚未生成</div><p id="adminMsg" class="message" role="status"></p>
+    </section>
+    <section class="panel"><div class="btn-row" style="justify-content:space-between"><div><h2>学生与设备管理</h2><p class="muted">查看已授权学生；解除绑定后，原邀请码会撤销，学生需使用新邀请码重新授权。</p></div><button class="btn secondary" id="refreshStudents" type="button">刷新名单</button></div>
+      <div class="table-wrap"><table><thead><tr><th>学生邮箱</th><th>用户 UID</th><th>绑定时间</th><th>设备状态</th><th>操作</th></tr></thead><tbody id="studentRows"><tr><td colspan="5" class="muted">点击“刷新名单”加载。</td></tr></tbody></table></div><p id="studentsMsg" class="message" role="status"></p>
+    </section>
+  </div>
+</main>
+<script src="supabase-config.js"></script><script type="module" src="admin.js"></script>
+</body></html>

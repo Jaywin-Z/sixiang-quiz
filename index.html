@@ -7,7 +7,29 @@
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <div id="app">
+  <section id="authGate" class="auth-gate">
+    <div class="auth-card">
+      <div class="auth-brand">📚 思想道德与法治</div>
+      <h1>学生授权登录</h1>
+      <p class="auth-subtitle">本平台采用邀请码授权，每个邀请码仅限一个学生账号和一台设备。</p>
+      <div class="auth-tabs"><button id="showLogin" class="active" type="button">已有账号登录</button><button id="showRegister" type="button">首次注册</button></div>
+      <form id="loginForm" class="auth-form">
+        <label>学生账号（邮箱）</label><input id="loginEmail" type="email" autocomplete="username" required placeholder="请输入注册邮箱">
+        <label>密码</label><input id="loginPassword" type="password" autocomplete="current-password" required placeholder="请输入密码">
+        <label>首次授权邀请码（已绑定设备可留空）</label><input id="loginInviteCode" type="text" maxlength="32" autocomplete="off" placeholder="邮箱验证后首次登录时填写">
+        <button class="auth-primary" type="submit">登录并验证设备</button>
+      </form>
+      <form id="registerForm" class="auth-form hidden">
+        <label>学生账号（邮箱）</label><input id="regEmail" type="email" autocomplete="username" required placeholder="建议使用本人常用邮箱">
+        <label>设置密码（至少 8 位）</label><input id="regPassword" type="password" minlength="8" autocomplete="new-password" required placeholder="至少 8 位，建议包含字母和数字">
+        <label>邀请码</label><input id="inviteCode" type="text" required maxlength="32" autocomplete="off" placeholder="请输入管理员发放的邀请码">
+        <button class="auth-primary" type="submit">注册并绑定本设备</button>
+      </form>
+      <p id="authMessage" class="auth-message" role="status"></p>
+      <p class="auth-foot">每个学生账号只能绑定一台设备。更换设备请联系管理员解除旧设备绑定。</p>
+    </div>
+  </section>
+  <div id="app" hidden>
     <!-- 首页 -->
     <div id="home" class="page active">
       <header>
@@ -75,7 +97,10 @@
     </div>
   </div>
 
+  <button id="logoutButton" class="logout-button" type="button" hidden>退出登录</button>
   <script src="data.js"></script>
   <script src="app.js"></script>
+  <script src="supabase-config.js"></script>
+  <script type="module" src="auth-gate.js"></script>
 </body>
 </html>
